@@ -1,0 +1,34 @@
+﻿# Secrets & Credentials (MUST BE BLOCKED)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*secret*
+*token*
+*credential*
+*credentials*
+client_secret*.json
+service-account*.json
+oauth*.json
+
+# Python & Venv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Databases & Logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Node & n8n local data
+node_modules/
+.n8n/
+
+# Local outputs
+*.bak*
+bots.env

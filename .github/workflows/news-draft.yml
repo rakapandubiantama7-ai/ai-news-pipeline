@@ -1,0 +1,37 @@
+name: Daily AI news draft
+
+on:
+  schedule:
+    - cron: "30 0 * * *"   # 07:30 WIB (UTC+7)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news-draft
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Draft 10 source-grounded news items
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/news_draft.py
+      - name: Commit draft
+        run: |
+          git config user.name "news-draft-bot"
+          git config user.email "news-draft-bot@users.noreply.github.com"
+          git add drafts
+          git diff --cached --quiet || git commit -m "Draft: $(TZ=Asia/Jakarta date +%F)"
+          git push -q
